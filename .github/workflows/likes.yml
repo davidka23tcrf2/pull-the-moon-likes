@@ -14,4 +14,5 @@ jobs:
           curl -sf "https://games.roblox.com/v1/games/votes?universeIds=10793715176" -o new.json
           grep -q upVotes new.json && mv new.json likes.json
           git config user.name likes-bot; git config user.email likes-bot@users.noreply.github.com
-          git add likes.json; git diff --cached --quiet || (git commit -qm likes && git push)
+          date -u +%F > checked.txt # one change a day, or GitHub stops the schedule after 60 quiet days
+          git add likes.json checked.txt; git diff --cached --quiet || (git commit -qm likes && git push)
