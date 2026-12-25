@@ -1,0 +1,17 @@
+# Goes into .github/workflows/ of a small PUBLIC repo (public = free). Every few minutes it asks Roblox's public address for the likes
+# and saves the answer as likes.json; the game reads that file (server/Codes.lua, C.FILE). No keys, no private data.
+name: likes
+on:
+  schedule: [{ cron: "*/5 * * * *" }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  likes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sf "https://games.roblox.com/v1/games/votes?universeIds=10793715176" -o new.json
+          grep -q upVotes new.json && mv new.json likes.json
+          git config user.name likes-bot; git config user.email likes-bot@users.noreply.github.com
+          git add likes.json; git diff --cached --quiet || (git commit -qm likes && git push)
